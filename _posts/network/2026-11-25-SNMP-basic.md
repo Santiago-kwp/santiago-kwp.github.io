@@ -9,7 +9,7 @@ tags: [SNMP, network, monitoring, MIB]
 > NVR 설정에 들어가면 나오는 SNMP 가 과연 어떤 프로토콜이고, 이걸로 무엇을 할 수 있을지 알아보자.
 
 ## 1. SNMP 란
->SNMP(Simple Network Management Protocol)는 네트워크 장비의 상태를 원격으로 조회하고, 장비에 이상이 생기면 알림을 받기 위한 표준 프로토콜. 라우터, 스위치, 서버, NVR, UPS 같은 장비들이 같은 방식으로 관리될 수 있도록 만든 공통 규격임.
+>SNMP(Simple Network Management Protocol)는 **네트워크 장비의 상태를 원격으로 조회하고, 장비에 이상이 생기면 알림을 받기 위한 표준 프로토콜**이다. 라우터, 스위치, 서버, NVR, UPS 같은 장비들이 같은 방식으로 관리될 수 있도록 만든 공통 규격이라고 할 수 있다.
 
 ### 구성 요소
 

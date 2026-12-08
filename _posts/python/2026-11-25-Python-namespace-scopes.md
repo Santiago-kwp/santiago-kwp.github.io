@@ -6,7 +6,7 @@ subcategory: internals
 tags: [python, namespace, scope, LEGB]
 ---
 
-> 파이썬의 namespace 와 scope 에 대해서 조금 더 자세하게 알아보자. 
+> 파이썬의 **namespace** 와 **scope** 에 대해서 조금 더 자세하게 알아보자. 
 
 > - 원문 정리: [참조-티스토리](https://yomangstartup.tistory.com/112)
 > - 개정일: 2026-11-17 / 현재 안정 버전: **Python 3.15** (2026-10-09 출시)
