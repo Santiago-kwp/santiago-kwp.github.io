@@ -14,6 +14,14 @@ cv:
     - key: image-format
       label: 영상 포맷
 
+java:
+  label: Java
+  subcategories:
+    - key: internals
+      label: 동작 원리
+    - key: language
+      label: 언어 기능
+
 linux:
   label: Linux
   subcategories:

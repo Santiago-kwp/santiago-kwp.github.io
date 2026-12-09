@@ -34,7 +34,7 @@ tags: [domain-driven-design, DDD, software-architecture]
 ```java
 public class Order {
     private OrderState state;
-    private ShippingInfo shippinginfo;
+    private ShippingInfo shippingInfo;
 
     public void changeShippingInfo(ShippingInfo newShippingInfo) {
         if (!state.isShippingChangeable()) {
@@ -72,7 +72,7 @@ public enum OrderState {
 ```java
 public class Order {
     private OrderState state;
-    private ShippingInfo shippinginfo;
+    private ShippingInfo shippingInfo;
 
     public void changeShippingInfo(ShippingInfo newShippingInfo) {
         if (!isShippingChangeable()) {
@@ -107,7 +107,7 @@ public class Order {
 }
 
 public class OrderLine {
-    private Product product
+    private Product product;
     private int price;
     private int quantity;
     private int amounts;
@@ -116,14 +116,15 @@ public class OrderLine {
         this.product = product;
         this.price = price;
         this.quantity = quantity;
+        this.amounts = calculateAmounts();
     }
 
-    private int calculateAmount() {
+    private int calculateAmounts() {
         return price * quantity;
     }
     
-    private int getAmounts() {...}
-    ///
+    public int getAmounts() {...}
+    ...
 }
 ```
 
@@ -143,7 +144,7 @@ public class Order {
         setOrderLines(orderLines);
     }
 
-    private set setOrderLines(List<OrderLines> orderLines) {
+    private void setOrderLines(List<OrderLine> orderLines) {
         verifyAtLeastOneOrMoreOrderLines(orderLines);
         this.orderLines = orderLines;
         calculateTotalAmounts();
@@ -158,7 +159,7 @@ public class Order {
     private void calculateTotalAmounts() {
         int sum = orderLines.stream()
                             .mapToInt(x -> x.getAmounts())
-                            .sum()
+                            .sum();
         this.totalAmounts = new Money(sum);
     }
 }
@@ -174,8 +175,8 @@ public class Order {
     ...
 
     public Order(List<OrderLine> orderLines, ShippingInfo shippingInfo) {
-        setOrderLines(orderlines);
-        setShippingInfo(shoppingInfo);
+        setOrderLines(orderLines);
+        setShippingInfo(shippingInfo);
     }
 
     private void setShippingInfo(ShippingInfo shippingInfo) {
@@ -184,6 +185,7 @@ public class Order {
         }
         this.shippingInfo = shippingInfo;
     }
+}
 ```
 
 - 이렇게 함으로써 '배송지 정보 필수'라는 도메인 규칙을 구현한다.
@@ -251,84 +253,7 @@ public class Order {
 }
 ```
 
----
-번외 
-
-> **`hashCode()`는 고유한 값일까?**
-> - 아니다. `HashMap`/`HashSet`이 객체를 찾을 버킷을 정할 때 쓰는 `int` 값이다. 즉, 나올 수 있는 값이 약 43억 개 뿐. 문자열은 무한히 만들 수 있으니, 서로 다른 문자열이 같은 번호를 받는 경우가 반드시 생김.
->   - 해시값이 무작위로 고르게 나온다고 가정하면, 약 7만 7천 개만 만들어도 어딘가 한 쌍이 겹칠 확률이 50%임.
-> - 서로 다른 객체도 같은 값을 가질 수 있다(해시 충돌). 예: `"Aa"`, `"BB"` → 2112
-> - `equals()`가 true면 `hashCode()`는 반드시 같아야 한다. 역은 성립하지 않아도 된다.
-> - 해시 분포가 고르다 = 객체가 특정 버킷에 몰리지 않는다 → 비교 횟수가 줄어든다.
-
-```java
-"Aa".hashCode()  // 'A'(65) * 31 + 'a'(97) = 2112
-"BB".hashCode()  // 'B'(66) * 31 + 'B'(66) = 2112
-```
-
-> "해시 분포를 고르게 만든다?"
-> `hashMap` 은 서랍장이라고 생각하자. 처음엔 보통 서랍이 16칸이고, 데이터가 많아지면 늘어난다. 값을 찾는 순서는 다음과 같다.
-1. `hashCode()`로 몇 번 서랍인지 계산한다.
-2. 그 서랍 안의 후보들만 비교해서 `equals()` 로 진짜인지 확인한다.
-
-```text
-고르게 분포                한쪽에 몰림
-[0] A                     [0]
-[1] B                     [1]
-[2] C                     [2] A, B, C, D
-[3] D                     [3]
-→ 서랍 열면 바로 찾음       → 서랍 안을 또 뒤져야 함
-```
-
-> **왜 31을 곱할까?**
-> - 곱셈: 필드의 순서를 결과에 반영한다. (`31*1+2 ≠ 31*2+1`)
-> - 홀수: 짝수를 곱하면 오버플로 시 상위 비트의 정보가 점점 사라진다.
-> - 소수: 『이펙티브 자바』에 따르면 이점은 불분명하며 관례에 가깝다.
-> - 최적화: `31 * i == (i << 5) - i`이며, JVM이 자동으로 최적화할 수 있다.
-
-① 왜 곱하나? → 순서를 반영하려고
-
-필드가 두 개라고 해보자.
-
-| 필드 값 | 그냥 더하기 `a + b` | `31 * a + b` |
-|---|---|---|
-| (1, 2) | 3 | 33 |
-| (2, 1) | **3** (충돌) | 63 |
-
-숫자 12와 21이 다른 것처럼, 곱셈이 **자리마다 다른 가중치**를 준다.
-
-곱하는 수가 너무 작아도 자리끼리 값이 쉽게 겹친다. `31`은 소문자 알파벳 26개보다 커서 소문자 두 글자 조합 676개는 모두 다른 값이 나온다. 
-반면 `'a'(97) - 'B'(66) = 31`이라서 대소문자가 섞인 `"Aa"`와 `"BB"`는 겹친다.
-
-② 왜 홀수인가? → 정보가 밀려 사라지지 않게
-
-**끝 3자리만 보여주는 계산기**를 상상해 보자. 123에 10을 계속 곱하면 다음과 같다.
-
-```
-123 → 230 → 300 → 000     // 원래 숫자의 흔적이 사라짐
-```
-
-`int`는 **2진수의 끝 32자리만 보관하는 계산기** 라고 할 수 있다. 
-그래서 10진수에서 10을 곱할 때처럼, 2진수에서 짝수를 곱하면 정보가 위로 밀려 잘려 나간다. 
-31 대신 32를 곱하면 다음과 같이 된다.
-
-```java
-// 곱하는 수를 32로 바꾼 가상의 해시
-"XXXXabcdefg" → 174301479
-"YYabcdefg"   → 174301479   // 앞부분이 달라도 같음
-```
-
-32를 곱할 때마다 2진수로 5칸씩 밀린다. 그래서 **뒤의 7글자만 결과에 영향을 주게된다.** 31로 계산하면 위 두 문자열은 다른 값이 나온다.
-
-홀수를 곱하면 32비트 안에서 **곱하기 전 값이 다르면 곱한 후 값도 다르다.** 곱셈 때문에 정보가 사라지지는 않는다는 뜻. 다만 이후에 다음 필드 값을 더한 최종 결과는 여전히 겹칠 수 있다.
-
-
-> **`result = 1`의 의미**
-> - 0으로 시작하면 앞쪽의 해시값 0인 요소가 결과에 흔적을 남기지 않는다. (`[5]`, `[0, 5]` → 모두 5)
-> - 요소 개수가 달라지는 경우에는 의미가 있다. (`List.hashCode()`는 1로 시작)
-> - 필드 개수가 고정된 클래스에서는 모든 결과에 같은 상수가 더해질 뿐, `hashCode` 충돌은 달라지지 않는다.
-> - 위 코드의 결과는 `Objects.hash(orderNumber)`와 같다.
-> - 참고: 『이펙티브 자바』 2판은 0이 아닌 상수(예: 17), 3판은 첫 핵심 필드의 해시값으로 초기화한다.
+> 여기서 쓰인 `31`과 `result = 1`이 왜 필요한지는 [Java equals()와 hashCode() - 왜 31을 곱할까]({% post_url java/2026-12-09-java-equals-hashcode %})에 따로 정리했다.
 
 #### 1.6.2 엔티티의 식별자 생성
 > 엔티티의 식별자를 생성하는 시점은 도메인의 특징과 기술에 따라 달라진다. 흔히 식별자는 다음 한 가지 방식으로 생성한다.
@@ -342,7 +267,7 @@ public class Order {
 
 ```java
 // 엔티티를 생성하기 전에 식별자 생성
-String orderNumber = orderRepository.generatorOrderNumber();
+String orderNumber = orderRepository.generateOrderNumber();
 
 Order order = new Order(orderNumber, ...);
 orderRepository.save(order);
@@ -421,3 +346,111 @@ public class Money {
 ```
 
 > Money를 사용하는 코드는 이제 '정수 타입 연산'이 아니라 **'돈 계산'이라는 의미로 코드를 작성할 수 있다.**
+
+> 밸류 객체의 데이터를 변경할 때는 기존 데이터를 변경하기보다는 변경한 데이터를 갖는 새로운 밸류 객체를 생성하는 방식을 선호한다. 예를 들어 앞서 `Money` 클래스의 `add()` 메서드를 보면 `Money`를 새로 생성하고 있다.
+
+```java
+public class Money {
+    private int value;
+
+    public Money add(Money money) {
+        return new Money(this.value + money.value);
+    }
+
+    // value를 변경할 수 있는 메서드 없음
+}
+```
+
+- `Money` 처럼 데이터 변경 기능을 제공하지 않는 타입을 불변(immutable)이라고 표현한다.
+- 밸류 타입을 불변으로 구현하는 여러 이유가 있는데 가장 중요한 이유는 안전한 코드를 작성할 수 있다는 데 있다.
+
+#### 1.6.4 엔티티 식별자와 밸류 타입
+
+> 엔티티 식별자의 실제 데이터는 String 과 같은 문자열로 구성된 경우가 많다. 신용카드 번호도 16개의 숫자로 구성된 문자열이며 많은 온라인 서비스에서 회원을 구분할 때 사용하는 이메일 주소도 문자열이다.
+
+> Money가 단순 숫자가 아닌 도메인의 '돈'을 의미하는 것처럼 이런 식별자는 단순한 문자열이 아니라 도메인에서 특별한 의미를 지니는 경우가 많기 때문에 식별자를 위한 밸류 타입을 사용해서 의미가 잘 드러나도록 할 수 있다. 
+
+> 예를 들어 주문번호를 표현하기 위해 Order의 식별자 타입으로 String 대신 OrderNo 밸류 타입을 사용하면 타입을 통해 해당 필드가 주문번호라는 것을 알 수 있다.
+
+```java
+public class Order {
+    private OrderNo id;
+    ...
+    public OrderNo getId() {
+        return id;
+    }
+}
+```
+
+#### 1.6.5 도메인 모델에 set 메서드 넣지 않기
+
+> get/set 메서드를 습관적으로 추가하지 말자.
+특히 `set` 메서드는 도메인의 핵심 개념이나 의도를 코드에서 사라지게 한다. `set` 메서드는 필드값만 변경하고 끝나기 때문에 상태 변경과 관련된 도메인 지식이 코드에서 사라지게 된다.
+
+> set 메서드의 또 다른 문제는 도메인 객체를 생성할 때 온전하지 않은 상태가 될 수 있다. 
+
+```java
+Order order = new Order();
+
+// set 메서드로 필요한 모든 값을 전달해야 함
+order.setOrderLine(lines);
+order.setShippingInfo(shippingInfo);
+
+// 주문자(orderer)를 설정하지 않은 상태에서 주문 완료 처리
+order.setState(OrderState.PREPARING);
+```
+
+- 주문자 정보를 담고 있는 필드인 `orderer`가 `null` 인 상황에서 `order.setState()` 메서드를 호출해서 상품 준비 중 상태로 바꾼 것이다. 
+- 그렇다고 `orderer` 가 정상인지 확인하기 위해 `orderer`가 `null` 인지 검사하는 코드를 `setState()` 메서드에 위치하는 것도 맞지 않다.
+- 도메인 객체가 불완전한 상태로 사용되는 것을 막으려면 생성 시점에 필요한 것을 전달해주어야 한다. **즉, 생성자를 통해 필요한 모든 데이터를 받아야 한다.**
+
+```java
+Order order = new Order(orderer, lines, shippingInfo, OrderState.PREPARING);
+```
+- 생성자를 통해 필요한 것을 모두 받으므로 다음처럼 생성자를 호출하는 시점에 필요한 데이터가 올바른지 검사할 수 있다.
+
+```java
+public class Order {
+    public Order(Orderer orderer, List<OrderLine> orderLines, ShippingInfo shippingInfo, OrderState state) {
+        setOrderer(orderer);
+        setOrderLines(orderLines);
+        ...
+    }
+
+    private void setOrderer(Orderer orderer) {
+        if (orderer == null) throw new IllegalArgumentException("no orderer");
+        this.orderer = orderer;
+    }
+
+    private void setOrderLines(List<OrderLine> orderLines) {
+        verifyAtLeastOneOrMoreOrderLines(orderLines);
+        this.orderLines = orderLines;
+        calculateTotalAmounts();
+    }
+
+    private void verifyAtLeastOneOrMoreOrderLines(List<OrderLine> orderLines) {
+        if (orderLines == null || orderLines.isEmpty()) {
+            throw new IllegalArgumentException("no OrderLine");
+        }
+    }
+
+    private void calculateTotalAmounts() {
+        int sum = orderLines.stream().mapToInt(x -> x.getAmounts()).sum();
+        this.totalAmounts = new Money(sum);
+    }
+}
+```
+
+- 이 코드의 `set` 메서드는 접근 범위가 `private` 으로 앞서 `set` 메서드와 달리 클래스 내부에서 데이터를 변경할 목적으로 사용된다.
+- 불변 밸류 타입을 사용하면 자연스럽게 밸류 타입에는 `set` 메서드를 구현하지 않는다. `set` 메서드를 구현해야 할 특별한 이유가 없다면 불변 타입의 장점을 살릴 수 있도록 밸류 타입은 불변으로 구현한다.
+
+#### Note: DTO의 get/set 메서드
+
+> `DTO`는 프레젠테이션 계층과 도메인 계층이 데이터를 서로 주고받을 때 사용하는 일종의 구조체이다. 오래전에 사용했던 프레임워크는 요청 파라미터나 DB 컬럼의 값을 설정할 때 `set` 메서드를 필요로 했기 때문에 구현 기술을 적용하려면 어쩔 수 없이 `DTO`에 `get/set` 메서드를 구현해야 했다. `DTO`가 도메인 로직을 담고 있지는 않기에 `get/set` 메서드를 제공해도 도메인 객체의 데이터 일관성에 영향을 줄 가능성이 높지 않다.
+
+> 요즘 개발 프레임워크나 개발 도구는 `set` 메서드가 아닌 `private` 필드에 직접 값을 할당할 수 있는 기능을 제공하고 있어 `set` 메서드가 없어도 프레임워크를 이용해서 데이터를 전달 받을 수 있다. 프레임워크가 필드에 직접 값을 할당하는 기능을 제공하고 있다면 `set` 메서드를 만드는 대신 해당 기능을 최대한 활용하자. 이렇게 하면 DTO도 불변 객체가 되어 불변의 장점을 `DTO` 까지 확장할 수 있다.
+
+정리하면, `set` 메서드 없이도 데이터를 받을 수 있는 방법은 두 가지다.
+
+- **필드 직접 주입**: 프레임워크가 리플렉션으로 `private` 필드에 값을 넣는다. → [Java 리플렉션(Reflection) - setter 없이 필드에 값을 넣는 원리]({% post_url java/2026-12-09-java-reflection %})
+- **생성자 바인딩 / record**: 프레임워크가 생성자를 호출해 값을 넣으므로 필드를 `final`로 둘 수 있고 생성자 검증도 실행된다. → [Java record 타입 - 불변 데이터 클래스를 한 줄로]({% post_url java/2026-12-09-java-record %})
