@@ -31,7 +31,11 @@ layout: compress
                         {% assign cat_data = site.data.categories[category_label_key] %}
                         {% assign registered = "," %}
                         {% assign rendered_groups = 0 %}
-                    <h2 id="{{ cat_slug }}">{% include category-label.html category=category_label_key %}</h2>
+                    <section class="post-category" aria-labelledby="{{ cat_slug }}">
+                    <h2 id="{{ cat_slug }}" class="post-category-title">
+                        <span>{% include category-label.html category=category_label_key %}</span>
+                        <span class="post-count">{{ category_posts.size }}</span>
+                    </h2>
 
                         {% comment %} 1. 데이터 파일에 등록된 소분류 (등록 순서대로) {% endcomment %}
                         {% for sub in cat_data.subcategories %}
@@ -41,7 +45,7 @@ layout: compress
                             {% if sub_posts.size > 0 %}
                                 {% assign rendered_groups = rendered_groups | plus: 1 %}
                                 {% assign sub_key = sub.key %}
-                    <h3 id="{{ cat_slug }}-{{ sub_key | slugify }}">{% include subcategory-label.html category=category_label_key subcategory=sub_key %}</h3>
+                    <h3 id="{{ cat_slug }}-{{ sub_key | slugify }}" class="post-subcategory-title">{% include subcategory-label.html category=category_label_key subcategory=sub_key %} <span class="post-count">{{ sub_posts.size }}</span></h3>
                     {% include post-items.html posts=sub_posts %}
                             {% endif %}
                         {% endfor %}
@@ -53,7 +57,7 @@ layout: compress
                             {% if group.name != "" %}{% unless registered contains needle %}
                                 {% assign rendered_groups = rendered_groups | plus: 1 %}
                                 {% assign sub_key = group.name %}
-                    <h3 id="{{ cat_slug }}-{{ sub_key | slugify }}">{% include subcategory-label.html category=category_label_key subcategory=sub_key %}</h3>
+                    <h3 id="{{ cat_slug }}-{{ sub_key | slugify }}" class="post-subcategory-title">{% include subcategory-label.html category=category_label_key subcategory=sub_key %} <span class="post-count">{{ group.items.size }}</span></h3>
                     {% include post-items.html posts=group.items %}
                             {% endunless %}{% endif %}
                         {% endfor %}
@@ -62,18 +66,24 @@ layout: compress
                         {% for group in groups %}
                             {% if group.name == "" %}
                                 {% if rendered_groups > 0 %}
-                    <h3 id="{{ cat_slug }}-etc">기타</h3>
+                    <h3 id="{{ cat_slug }}-etc" class="post-subcategory-title">기타 <span class="post-count">{{ group.items.size }}</span></h3>
                                 {% endif %}
                     {% include post-items.html posts=group.items %}
                             {% endif %}
                         {% endfor %}
+                    </section>
                         {% endif %}
                     {% endfor %}
 
                     {% assign uncategorized_posts = site.posts | where_exp: "post", "post.categories.size == 0" | where_exp: "post", "post.project == nil" %}
                     {% if uncategorized_posts.size > 0 %}
-                    <h2>Uncategorized</h2>
+                    <section class="post-category" aria-labelledby="uncategorized">
+                    <h2 id="uncategorized" class="post-category-title">
+                        <span>Uncategorized</span>
+                        <span class="post-count">{{ uncategorized_posts.size }}</span>
+                    </h2>
                     {% include post-items.html posts=uncategorized_posts %}
+                    </section>
                     {% endif %}
                 </div>
             </div>

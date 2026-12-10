@@ -40,10 +40,60 @@ h3.title a {
 // post list
 .post-list {
     text-align: left;
-    h3 {
+
+    // 대분류(주제) 구역: 주제가 바뀌는 지점을 굵은 구분선과 여백으로 분명히 나눈다.
+    .post-category {
+        margin-top: 3.5em;
+        padding-top: 0.5em;
+        border-top: 3px solid $color_shark;
+
+        &:first-child {
+            margin-top: 1em;
+        }
+    }
+    // 주제 제목: 스크롤하는 동안 화면 위에 고정되어 지금 어떤 주제를 보고 있는지 알려준다.
+    .post-category-title {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        margin: 0 0 0.5em;
+        padding: 0.5em 10px;
+        @include font-rem(26);
+        background: $white;
+        border-bottom: 1px solid $color_mercury;
+
+        &::before {
+            content: '';
+            width: 6px;
+            align-self: stretch;
+            background: $bodycolor;
+            border-radius: 3px;
+        }
+    }
+    // 소분류 제목
+    .post-subcategory-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
         @include font-rem(18);
-        margin: 1.25em 10px 0.5em;
-        opacity: 0.85;
+        margin: 1.5em 10px 0.5em;
+        padding-left: 0.6em;
+        border-left: 3px solid $color_celeste;
+        color: $color_fuscous_gray;
+        // 고정된 주제 제목에 가려지지 않도록 앵커 이동 위치를 내린다.
+        scroll-margin-top: 4.5rem;
+    }
+    .post-count {
+        padding: 0.1em 0.55em;
+        @include font-rem(13);
+        font-weight: normal;
+        line-height: 1.5;
+        color: $color_fuscous_gray;
+        background: $color_gallery;
+        border-radius: 999px;
     }
 	ul {
 		list-style: none;
