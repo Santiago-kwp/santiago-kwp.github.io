@@ -241,3 +241,16 @@ tbody tr:nth-child(even) {
 dt {
     font-weight: bolder;
 }
+
+// 본문 글자 색 강조
+// 사용: **굵게**{: .text-red}  /  <span class="text-blue">글자</span>  /  문단 다음 줄에 {: .text-green}
+.text-red    { color: $danger; }
+.text-blue   { color: $info; }
+.text-green  { color: $success; }
+.text-orange { color: $warning; }
+// 형광펜
+.text-mark {
+    padding: 0 0.15em;
+    background: rgba($warning, 0.25);
+    border-radius: 2px;
+}
