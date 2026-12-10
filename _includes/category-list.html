@@ -1,0 +1,43 @@
+{%- comment -%} 주제별 포스트 목록 (홈 사이드바와 다른 페이지의 목록 패널에서 함께 사용) {%- endcomment -%}
+{% assign sorted_categories = site.categories | sort %}
+<h2>주제별 포스트</h2>
+<ul>
+    {% for category in sorted_categories %} {% assign
+    category_posts = category[1] | where_exp: "post",
+    "post.project == nil" %} {% if category_posts.size > 0 %} {%
+    assign category_label_key = category[0] %} {% assign
+    cat_slug = category[0] | slugify %}
+    <li>
+        <a href="{{ site.url }}/posts/#{{ cat_slug }}">
+            {% include category-label.html
+            category=category_label_key %}
+            <span>{{ category_posts.size }}</span>
+        </a>
+        {% assign subcategories =
+        site.data.categories[category_label_key].subcategories
+        %} {% if subcategories %}
+        <ul class="home-subcategories">
+            {% for sub in subcategories %} {% assign sub_posts =
+            category_posts | where: "subcategory", sub.key %} {%
+            if sub_posts.size > 0 %}
+            <li>
+                <a
+                    href="{{ site.url }}/posts/#{{ cat_slug }}-{{ sub.key | slugify }}"
+                >
+                    {{ sub.label }}
+                    <span>{{ sub_posts.size }}</span>
+                </a>
+            </li>
+            {% endif %} {% endfor %}
+        </ul>
+        {% endif %}
+    </li>
+    {% endif %} {% endfor %}
+</ul>
+{% assign total_posts = site.posts | where_exp: "post",
+"post.project == nil" %}
+<a class="home-categories-all" href="{{ site.url }}/posts/"
+    >전체 포스트 보기<span class="home-categories-total"
+        >{{ total_posts.size }}</span
+    ></a
+>

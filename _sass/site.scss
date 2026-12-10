@@ -262,10 +262,8 @@ body {
         }
     }
 }
-.home-categories {
-    width: 90%;
-    max-width: 550px;
-    margin: 0 auto 2rem;
+// 주제별 포스트 목록 공통 스타일 (홈 사이드바, 다른 페이지의 목록 패널)
+.category-panel {
     padding: 1.25rem 1.5rem;
     color: $white;
     background: rgba($black, 0.72);
@@ -326,6 +324,12 @@ body {
             padding: 0.25rem 0;
         }
     }
+}
+// 홈: 항상 표시되는 사이드바
+.home-categories {
+    width: 90%;
+    max-width: 550px;
+    margin: 0 auto 2rem;
 
     @media only screen and (min-width: 62.6em) {
         position: absolute;
@@ -337,6 +341,84 @@ body {
         overflow-y: auto;
         margin: 0;
         transform: translateY(-50%);
+    }
+}
+// 홈 이외 페이지: 메뉴 버튼 바로 아래의 목록 아이콘 + 펼침 패널
+// 위치는 사이트 메뉴 버튼(.dl-menuwrapper 위치 + 버튼 자체의 top/left 5px)에 맞춘다.
+//   작은 화면: 메뉴 버튼 (10px, 10px) → 그 아래 10px 간격
+//   큰 화면:   메뉴 버튼 (30px, 30px) → 그 아래 10px 간격
+.category-drawer {
+    position: absolute;
+    top: 65px;
+    left: 10px;
+    z-index: 999; // 메뉴(.dl-menuwrapper, 1000)가 열리면 그 아래에 깔리도록
+    // 버튼과 패널 사이 간격도 마우스 오버 영역에 포함
+    padding-bottom: 8px;
+
+    @media #{$notsmall} {
+        position: fixed;
+        top: 85px;
+        left: 30px;
+    }
+}
+.category-drawer-toggle {
+    display: flex;
+    align-items: center;
+    height: 45px;
+    padding: 0 14px 0 0;
+    color: $white;
+    background-color: rgb(114, 114, 114);
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+
+    @media #{$notsmall} {
+        background-color: transparent;
+        // 배경 이미지 위에서도 글자가 읽히도록
+        text-shadow: 0 1px 3px rgba($black, 0.6);
+    }
+
+    &:hover,
+    &:focus-visible,
+    .category-drawer.is-open & {
+        background-color: $comp-color;
+    }
+}
+// 아이콘은 메뉴 버튼과 같은 48px 칸의 가운데에 두어 두 아이콘의 세로 중심선을 맞춘다.
+.category-drawer-icon {
+    width: 48px;
+    font-size: $nav-icon-size;
+    text-align: center;
+}
+.category-drawer-label {
+    @include font-rem(15);
+    white-space: nowrap;
+}
+.category-drawer-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 260px;
+    max-width: calc(100vw - 20px);
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+
+    .category-drawer.is-open & {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+    }
+    // 마우스가 있는 환경에서만 오버로 열기 (터치는 클릭으로 열고 닫음)
+    @media (hover: hover) {
+        .category-drawer:hover & {
+            visibility: visible;
+            opacity: 1;
+            transform: none;
+        }
     }
 }
 .site-visitor-count {

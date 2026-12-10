@@ -60,7 +60,7 @@ ffmpeg -i input.avi -c:v libx264 -c:a aac output.mp4
 ```
 
 3. CCTV 녹화
-보통 CCTV 카메라는 RTSP(Real-Time Streaming Protocol) 프로토콜을 사용해 영상을 보냄. FFmpeg을 이용해 녹화할 떄는 보통 아래와 같은 구조를 씀
+보통 CCTV 카메라는 RTSP(Real-Time Streaming Protocol) 프로토콜을 사용해 영상을 보냄. FFmpeg을 이용해 녹화할 때는 보통 아래와 같은 구조를 씀
 ```bash
 ffmpeg -rtsp_transport tcp -i "rtsp://admin:비밀번호@192.168.1.100:554/stream" -c copy record.mp4
 ```

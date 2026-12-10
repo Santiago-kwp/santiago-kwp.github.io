@@ -1,0 +1,11 @@
+<!-- 홈 이외 페이지: 사이트 메뉴 버튼 아래 "포스트 목록" 버튼 (마우스 오버 또는 클릭 시 주제별 포스트 표시) -->
+<div class="category-drawer">
+    <button type="button" class="category-drawer-toggle" aria-expanded="false"
+        aria-controls="category-drawer-panel" title="주제별 포스트">
+        <i class="fa fa-folder-open category-drawer-icon" aria-hidden="true"></i>
+        <span class="category-drawer-label">포스트 목록</span>
+    </button>
+    <aside id="category-drawer-panel" class="category-panel category-drawer-panel" aria-label="포스트 주제별 목록">
+        {% include category-list.html %}
+    </aside>
+</div>
