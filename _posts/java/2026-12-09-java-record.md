@@ -70,7 +70,7 @@ public record Money(int value) {
 
 - 필드를 더 추가할 수 없다. 헤더에 선언한 컴포넌트만 인스턴스 필드가 된다.
 - 다른 클래스를 상속할 수 없고(암묵적으로 `final`), 인터페이스 구현은 가능하다.
-- setter가 없고 필드는 `final`이다. 리플렉션으로도 record의 필드 값은 바꿀 수 없다. `setAccessible(true)`를 해도 막힌다.
+- `setter`가 없고 필드는 `final`이다. 리플렉션으로도 `record`의 필드 값은 바꿀 수 없다. `setAccessible(true)`를 해도 막힌다.
 - **얕은 불변**이다. `List` 같은 가변 객체를 필드로 들고 있으면 그 내용은 바뀔 수 있으므로, 방어적 복사를 해 두는 게 안전하다.
 
 ```java
@@ -85,9 +85,9 @@ public record OrderRequest(List<String> productIds) {
 
 ## 프레임워크는 record에 어떻게 값을 넣을까
 
-[리플렉션]({% post_url java/2026-12-09-java-reflection %})으로 private 필드에 값을 넣는 방식은 setter가 없어도 동작하지만, 필드가 `final`이 아니고 생성자 검증도 거치지 않는다.
+[리플렉션]({% post_url java/2026-12-09-java-reflection %})으로 `private` 필드에 값을 넣는 방식은 `setter`가 없어도 동작하지만, 필드가 `final`이 아니고 생성자 검증도 거치지 않는다.
 
-record는 다르다. Jackson과 Spring MVC는 `Class.getRecordComponents()`라는 리플렉션 API로 컴포넌트의 이름과 타입을 알아낸 다음, canonical 생성자를 호출해 값을 넣는다.
+`record`는 다르다. `Jackson`과 `Spring MVC`는 `Class.getRecordComponents()`라는 리플렉션 API로 컴포넌트의 이름과 타입을 알아낸 다음, **canonical 생성자를 호출해 값을 넣는다.**
 
 ```java
 public record ChangeShippingRequest(String receiverName, String address) {}
@@ -97,7 +97,7 @@ public void change(@RequestBody ChangeShippingRequest req) { ... }
 ```
 
 - 필드를 직접 건드리지 않으므로 생성자의 검증 코드도 실행된다.
-- 필드는 `final`이 되고 setter도 필요 없다.
-- 컴포넌트 이름을 record 자체에서 얻으니 `-parameters` 컴파일 옵션도 필요 없다. (일반 클래스에서 생성자 바인딩을 쓰려면 파라미터 이름을 알아야 해서 이 옵션이 필요한데, Spring Boot의 Gradle/Maven 플러그인은 기본으로 켜 준다.)
+- 필드는 `final`이 되고 `setter`도 필요 없다.
+- 컴포넌트 이름을 `record` 자체에서 얻으니 `-parameters` 컴파일 옵션도 필요 없다. (일반 클래스에서 생성자 바인딩을 쓰려면 파라미터 이름을 알아야 해서 이 옵션이 필요한데, Spring Boot의 Gradle/Maven 플러그인은 기본으로 켜 준다.)
 
-즉 **setter 방식 → 필드 직접 주입(리플렉션) → 생성자/record 바인딩** 순으로 갈수록 불변성과 검증이 더 확실해진다. 특별한 이유가 없다면 새 DTO는 record로 만드는 것이 좋다(Java 16 이상 기준).
+즉 **setter 방식 → 필드 직접 주입(리플렉션) → 생성자/record 바인딩** 순으로 갈수록 불변성과 검증이 더 확실해진다. 특별한 이유가 없다면 새 DTO는 `record`로 만드는 것이 좋다(Java 16 이상 기준).

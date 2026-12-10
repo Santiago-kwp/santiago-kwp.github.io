@@ -6,7 +6,7 @@ subcategory: internals
 tags: [java, reflection, jackson, spring, jpa]
 ---
 
-> 요즘 프레임워크는 `set` 메서드가 없어도 `private` 필드에 값을 넣을 수 있다. 그 원리인 리플렉션을 정리해보자.
+> "Spring이나 Jackson 같은 Java 기반 프레임워크·라이브러리는 `set` 메서드가 없어도 `private` 필드에 값을 넣을 수 있다. 그 원리인 리플렉션을 정리해보자.
 
 [도메인 주도 개발 시작하기 1장]({% post_url software/2026-11-26-domain-driven-design-chapter1 %})에서 "프레임워크가 필드에 직접 값을 할당하는 기능을 제공한다면 `set` 메서드 대신 그 기능을 활용하자"라는 내용이 나온다. 이 기능이 어떻게 가능한지 알아보자.
 
@@ -28,9 +28,12 @@ req.getQuantity();
 JVM이 클래스를 로드하면 그 클래스의 설계도 정보(필드, 메서드, 생성자, 애노테이션)가 `Class<?>` 객체로 메모리에 올라간다. 리플렉션은 이 객체를 통해 설계도에 접근한다. `Class` 객체를 얻는 방법은 세 가지다.
 
 ```java
-Class<?> c1 = OrderRequest.class;                       // 타입을 알 때
-Class<?> c2 = req.getClass();                           // 객체가 있을 때
-Class<?> c3 = Class.forName("com.example.OrderRequest"); // 문자열 이름만 알 때
+// 타입을 알 때
+Class<?> c1 = OrderRequest.class;                       
+// 객체가 있을 때
+Class<?> c2 = req.getClass();
+// 문자열 이름만 알 때
+Class<?> c3 = Class.forName("com.example.OrderRequest"); 
 ```
 
 ### 주요 API
@@ -42,7 +45,7 @@ Class<?> c3 = Class.forName("com.example.OrderRequest"); // 문자열 이름만 
 | 생성자 | `Constructor` | `newInstance(args...)` |
 | 애노테이션 | `AnnotatedElement` | `getAnnotation()`, `isAnnotationPresent()` |
 
-`getFields()`는 상속받은 것을 포함한 **public**만 가져온다. `getDeclaredFields()`는 접근 제어자와 무관하게 **그 클래스에 선언된 모든 필드**를 가져오고, 상속받은 필드는 제외한다. private 필드를 다룰 때는 `getDeclared...` 계열을 쓴다.
+`getFields()`는 상속받은 것을 포함한 **public**만 가져온다. `getDeclaredFields()`는 접근 제어자와 무관하게 **그 클래스에 선언된 모든 필드**를 가져오고, 상속받은 필드는 제외한다. `private` 필드를 다룰 때는 `getDeclared...` 계열을 쓴다.
 
 ## 예제
 
@@ -151,7 +154,7 @@ public void change(@RequestBody ChangeShippingRequest req) {
 }
 ```
 
-Jackson은 getter가 보이는 프로퍼티에 setter가 없으면 같은 이름의 private 필드를 쓰도록 기본 설정되어 있다(`INFER_PROPERTY_MUTATORS`). getter도 없다면 필드에 `@JsonProperty`를 붙이면 된다.
+Jackson은 `getter`가 보이는 프로퍼티에 `setter`가 없으면 같은 이름의 `private` 필드를 쓰도록 기본 설정되어 있다(`INFER_PROPERTY_MUTATORS`). `getter`도 없다면 필드에 `@JsonProperty`를 붙이면 된다.
 
 #### 폼/쿼리 파라미터 (`@ModelAttribute`, Spring MVC)
 
@@ -166,7 +169,7 @@ public void initBinder(WebDataBinder binder) {
 
 #### JPA 엔티티
 
-`@Id`를 필드에 붙이면 Hibernate가 필드 접근 방식을 쓴다. 그래서 `Order` 같은 엔티티에 setter가 없어도 DB 값을 채워 넣을 수 있다.
+`@Id`를 필드에 붙이면 Hibernate가 필드 접근 방식을 쓴다. 그래서 `Order` 같은 엔티티에 `setter`가 없어도 DB 값을 채워 넣을 수 있다.
 
 ### 주의할 점
 
