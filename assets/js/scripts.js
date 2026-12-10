@@ -4,8 +4,12 @@ $(function() {
     animationClasses : { classin : 'dl-animate-in', classout : 'dl-animate-out' }
   });
 });
-// Need this to show animation when go back in browser
-window.onunload = function() {};
+// 뒤로 가기 시 bfcache에서 복원된 페이지는 fadeOut 상태 그대로 보이므로 다시 표시한다.
+window.addEventListener('pageshow', function(event) {
+  if (event.persisted) {
+    $(".container, .wrapper").removeClass("fadeOut").addClass("fadeIn");
+  }
+});
 
 // Add lightbox class to all image links
 $("a[href$='.jpg'],a[href$='.jpeg'],a[href$='.JPG'],a[href$='.png'],a[href$='.gif']").addClass("image-popup");
