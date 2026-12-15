@@ -206,15 +206,18 @@ public class DroolsRuleDiscounter implements RuleDiscounter {
 - 고수준 모듈이 저수준 모듈을 사용하려면 고수준 모듈이 저수준 모듈에 의존해야 하는데, 반대로 저수준 모듈이 고수준 모듈에 의존한다고 해서 이를 DIP(Dependency Inversion Principle), 즉, 의존 역전 원칙 이라고 부른다.
 
 ```mermaid
-flowchart TB
-    subgraph High["고수준 모듈"]
-        direction LR
-        S["CalculateDiscountService"] -->|사용| R["«interface»<br/>RuleDiscounter"]
-    end
-    subgraph Low["저수준 모듈"]
-        DR["DroolsRuleDiscounter"]
-    end
-    R <-.-|구현 · 의존| DR
+classDiagram
+    namespace 고수준 {
+        class CalculateDiscountService
+        class RuleDiscounter {
+            <<interface>>
+        }
+    }
+    namespace 저수준 {
+        class DroolsRuleDiscounter
+    }
+    CalculateDiscountService --> RuleDiscounter : 사용
+    RuleDiscounter <|.. DroolsRuleDiscounter : 구현
 ```
 
 DIP 를 적용하면 앞서 얘기한 두 가지 문제인 구현 교체가 어렵다는 것과 테스트가 어려운 문제를 해소할 수 있다.
@@ -291,17 +294,18 @@ public class CalculateDiscountServiceTest {
 > DIP 를 잘못 생각하면 단순히 인터페이스와 구현 클래스를 분리하는 정도로 받아들일 수 있다. DIP의 핵심은 고수준 모듈이 저수준 모듈에 의존하지 않도록 하기 위함인데 DIP를 적용한 결과 구조만 보고 아래 도식과 같이 저수준 모듈에서 인터페이스를 추출하는 경우가 있다.
 
 ```mermaid
-flowchart LR
-    subgraph Domain["도메인"]
-        S["CalculateDiscountService"]
-    end
-    subgraph Infra["인프라"]
-        direction LR
-        R["«interface»<br/>RuleEngine"]
-        DR["DroolsRuleEngine"]
-        DR -.->|구현| R
-    end
-    S -->|의존| R
+classDiagram
+    namespace 도메인 {
+        class CalculateDiscountService
+    }
+    namespace 인프라 {
+        class RuleEngine {
+            <<interface>>
+        }
+        class DroolsRuleEngine
+    }
+    CalculateDiscountService --> RuleEngine : 의존
+    RuleEngine <|.. DroolsRuleEngine : 구현
 ```
 
 > 위 도식은 잘못된 구조이다. 이 구조에서 도메인 영역은 구현 기술을 다루는 인프라 스트럭처 영역에 의존하고 있다. 여전히 고수준 모듈이 저수준 모듈에 의존하고 있는 것이다. 
@@ -311,15 +315,18 @@ flowchart LR
 > DIP를 적용할 때 하위 기능을 추상화한 인터페이스는 고수준 모듈 관점에서 도출한다.`CalculateDiscountService` 입장에서 봤을 때 할인 금액을 구하기 위해 룰 엔진을 사용하는지 직접 연산하는지는 중요하지 않다. 단지 규칙에 따라 할인 금액을 계산한다는 것이 중요할 뿐이다. 즉, '할인 금액 계산'을 추상화한 인터페이스는 저수준 모듈이 아닌 고수준 모듈에 위치해야 한다.
 
 ```mermaid
-flowchart TB
-    subgraph Domain["도메인"]
-        direction LR
-        S["CalculateDiscountService"] -->|사용| R["«interface»<br/>RuleDiscounter"]
-    end
-    subgraph Infra["인프라"]
-        DR["DroolsRuleDiscounter"]
-    end
-    R <-.-|구현 · 의존| DR
+classDiagram
+    namespace 도메인 {
+        class CalculateDiscountService
+        class RuleDiscounter {
+            <<interface>>
+        }
+    }
+    namespace 인프라 {
+        class DroolsRuleDiscounter
+    }
+    CalculateDiscountService --> RuleDiscounter : 사용
+    RuleDiscounter <|.. DroolsRuleDiscounter : 구현
 ```
 
 ### 2.3.2 DIP와 아키텍처
@@ -330,38 +337,42 @@ flowchart TB
 flowchart TB
     P["표현 영역<br/>Presentation"] --> A["응용 영역<br/>Application"]
     A --> D["도메인 영역<br/>Domain"]
-    A <-.-|의존·상속| I["인프라스트럭처 영역<br/>Infrastructure"]
-    D <-.-|의존·상속| I
+    D ~~~ I["인프라스트럭처 영역<br/>Infrastructure"]
+    I -.->|의존·상속| A
+    I -.->|의존·상속| D
 ```
 
 > 인프라스트럭처에 위치한 클래스가 도메인이나 응용 영역에 정의한 인터페이스를 상속받아 구현하는 구조가 되므로 도메인 영역과 응용 영역에 영향을 주지 않거나 최소화하면서 구현 기술을 변경하는 것이 가능하다. 다음 도식을 보자
 
 ```mermaid
-flowchart TB
-    subgraph App["응용"]
-        direction LR
-        OS["OrderService"]
-        N["«interface»<br/>Notifier"]
-    end
-    subgraph Domain["도메인"]
-        direction LR
-        CDS["CalculateDiscountService"]
-        OR["«interface»<br/>OrderRepository"]
-        RD["«interface»<br/>RuleDiscounter"]
-    end
-    subgraph Infra["인프라스트럭처"]
-        direction LR
-        EN["EmailNotifier"]
-        MOR["MyBatisOrderRepository"]
-        DRD["DroolsRuleDiscounter"]
-    end
-    OS --> N
-    OS --> CDS
-    OS --> OR
-    CDS --> RD
-    N <-.-|구현| EN
-    OR <-.-|구현| MOR
-    RD <-.-|구현| DRD
+classDiagram
+    namespace 응용 {
+        class OrderService
+        class Notifier {
+            <<interface>>
+        }
+    }
+    namespace 도메인 {
+        class CalculateDiscountService
+        class OrderRepository {
+            <<interface>>
+        }
+        class RuleDiscounter {
+            <<interface>>
+        }
+    }
+    namespace 인프라스트럭처 {
+        class EmailNotifier
+        class MyBatisOrderRepository
+        class DroolsRuleDiscounter
+    }
+    OrderService --> Notifier
+    OrderService --> CalculateDiscountService
+    OrderService --> OrderRepository
+    CalculateDiscountService --> RuleDiscounter
+    Notifier <|.. EmailNotifier
+    OrderRepository <|.. MyBatisOrderRepository
+    RuleDiscounter <|.. DroolsRuleDiscounter
 ```
 
 ## 2.4 도메인 영역의 주요 구성요소
@@ -495,22 +506,25 @@ public calss CancelOrderService {
 > 도메인 모델 관점에서 `OrderRepository`는 도메인 객체를 영속화하는 데 필요한 기능을 추상화한 것으로 고수준 모듈에 속한다. 기반 기술을 이용해서 `OrderRepository`를 구현한 클래스는 저수준 모듈로 인프라스트럭처 영역에 속한다. 즉 전체 모듈 구조는 다음 그림과 같다.
 
 ```mermaid
-flowchart TB
-    subgraph App["응용"]
-        COS["CancelOrderService"]
-    end
-    subgraph Domain["도메인"]
-        direction LR
-        O["«Root»<br/>Order"]
-        OR["«interface»<br/>OrderRepository"]
-    end
-    subgraph Infra["인프라스트럭처"]
-        JOR["JpaOrderRepository"]
-    end
-    COS -->|사용| O
-    COS -->|사용| OR
-    OR -->|조회·저장| O
-    OR <-.-|구현| JOR
+classDiagram
+    namespace 응용 {
+        class CancelOrderService
+    }
+    namespace 도메인 {
+        class Order {
+            <<Root>>
+        }
+        class OrderRepository {
+            <<interface>>
+        }
+    }
+    namespace 인프라스트럭처 {
+        class JpaOrderRepository
+    }
+    CancelOrderService --> Order : 사용
+    CancelOrderService --> OrderRepository : 사용
+    OrderRepository --> Order : 조회·저장
+    OrderRepository <|.. JpaOrderRepository : 구현
 ```
 
 > 응용 서비스는 의존 주입과 같은 방식을 사용해서 실제 리포지토리 구현 객체에 접근한다.
@@ -523,3 +537,182 @@ flowchart TB
 
 - 애그리거트를 저장하는 메소드
 - 애그리거트 루트 식별자로 애그리거트를 조회하는 메서드
+
+## 2.7 모듈 구성
+
+> 아키텍처의 각 영역은 별도 패키지에 위치한다. 패키지 구성 규칙에 정답이 존재하는 것은 아니지만 아래 도식과 같이 영역별로 모듈이 위치할 패키지를 구성할 수 있을 것이다. 여기서 com.myshop은 예시로 든 패키지이다.
+
+[영역별로 별도 패키지로 구성한 모듈 구조]
+```mermaid
+flowchart LR
+    subgraph myshop["com.myshop"]
+        direction LR
+        ui["ui"] --> application["application"] --> domain["domain"]
+        domain ~~~ infrastructure["infrastructure"]
+        infrastructure -.->|구현| domain
+    end
+```
+
+> 도메인이 크면 다음과 같이 하위 도메인으로 나누고 각 하위 도메인마다 별도 패키지를 구성한다.
+
+[도메인이 크면 하위 도메인 별로 모듈을 나눈다.]
+```mermaid
+flowchart TB
+    subgraph myshop["com.myshop"]
+        subgraph catalog["catalog"]
+            direction LR
+            c_ui["ui"] --> c_app["application"] --> c_dom["domain"]
+            c_dom ~~~ c_inf["infrastructure"]
+            c_inf -.-> c_dom
+        end
+        subgraph order["order"]
+            direction LR
+            o_ui["ui"] --> o_app["application"] --> o_dom["domain"]
+            o_dom ~~~ o_inf["infrastructure"]
+            o_inf -.-> o_dom
+        end
+        subgraph member["member"]
+            direction LR
+            m_ui["ui"] --> m_app["application"] --> m_dom["domain"]
+            m_dom ~~~ m_inf["infrastructure"]
+            m_inf -.-> m_dom
+        end
+    end
+    order -->|의존| catalog
+    order -->|의존| member
+```
+
+> 도메인 모듈은 도메인에 속한 애그리거트를 기준으로 다시 패키지를 구성한다. 예를 들어 카탈로그 하위 도메인이 상품 애그리거트와 카테고리 애그리거트로 구성될 경우 다음 도식과 같이 도메인을 두 개의 하위 패키지로 구성할 수 있다.
+
+[하위 도메인을 하위 패키지로 구성한 모듈 구조]
+```mermaid
+flowchart LR
+    subgraph myshop["com.myshop"]
+        subgraph catalog["catalog"]
+            direction LR
+            ui["ui"] --> application["application"] --> domain
+            subgraph domain["domain"]
+                direction TB
+                product["product"]
+                category["category"]
+            end
+            domain ~~~ infrastructure["infrastructure"]
+            infrastructure -.-> domain
+        end
+    end
+```
+
+
+> 애그리거트, 모델, 리포지터리는 같은 패키지에 위치시킨다. 예를 들어 주문과 관련된 `Order`, OrderLine, Orderer, OrderRepository 등은 com.myshop.order.domain 패키지에 위치시킨다.
+
+도메인이 복잡하면 도메인 모델과 도메인 서비스를 다음과 같이 별도의 패키지에 위치시킬 수도 있다.
+- com.myshop.order.domain.order: 애그리거트 위치
+- com.myshop.order.domain.service: 도메인 서비스 위치
+
+응용 서비스도 다음과 같이 도메인 별로 패키지를 구분할 수 있다.
+- com.myshop.catalog.application.product
+- com.myshop.catalog.application.category
+
+--- 
+
+> **핵심 요약:**
+> **"작을 때는 '기술적 역할(계층)'로 나누고, 커지면 '비즈니스 주제(도메인)'로 먼저 나눈 뒤 그 안에서 '역할'로 나눈다."**
+
+실제 개발 툴(IntelliJ 등)에서 보이는 **폴더 트리**를 상상하면서 4단계로 따라가 보자.
+
+---
+
+### 1단계: 쇼핑몰이 아주 작을 때 (역할별 정리)
+처음 프로젝트가 작을 때는 서랍을 4개만 만든다. (그림 1)
+
+```text
+com.myshop
+ ├── ui             (컨트롤러 등 화면/API 요청 처리)
+ ├── application    (서비스: 흐름 제어)
+ ├── domain         (핵심 비즈니스 규칙, 엔티티, 리포지토리 인터페이스)
+ └── infrastructure (DB 구현체, 외부 API 연동, 메일 발송 등)
+```
+
+* **특징:** 모든 도메인의 컨트롤러는 `ui`에, 모든 엔티티는 `domain`에 모인다.
+* **화살표(`infrastructure -.-> domain`)의 의미:** `domain` 폴더에 `OrderRepository`(인터페이스)를 두고, 실제 DB에 저장하는 JPA 구현체는 `infrastructure` 폴더에 둔다는 뜻. 기술(DB)이 바뀌어도 핵심 로직(`domain`)은 안 건드리기 위해서.
+
+---
+
+### 2단계: 쇼핑몰이 커졌을 때 (주제별 정리 -> 그 안에 역할별 정리)
+상품(catalog), 주문(order), 회원(member) 기능이 늘어나면, 1단계 구조의 `ui` 폴더 안에 파일이 50개씩 뒤섞여서 찾기 힘들어진다. 그러므로 **폴더 나누는 순서를 뒤집는다.** (그림 2)
+
+```text
+com.myshop
+ ├── catalog        [상품 영역]
+ │    ├── ui
+ │    ├── application
+ │    ├── domain
+ │    └── infrastructure
+ ├── order          [주문 영역]  --> catalog, member를 참조해서 주문 처리!
+ │    ├── ui
+ │    ├── application
+ │    ├── domain
+ │    └── infrastructure
+ └── member         [회원 영역]
+      ├── ui
+      ├── application
+      ├── domain
+      └── infrastructure
+```
+
+* **왜 이렇게 할까?**
+  * 주문 기능을 수정할 때 `order` 폴더 하나만 열면 관련 파일이 다 들어있어 편하다.
+  * 나중에 `order` 서비스만 따로 떼어서 마이크로서비스(MSA)로 분리할 때도 `order` 폴더만 뚝 떼어내면 된다.
+* **화살표(`order --> catalog`, `order --> member`)의 의미:** 주문을 하려면 상품 정보(`catalog`)와 주문자 정보(`member`)를 조회해야 하므로, 주문 모듈이 카탈로그와 회원 모듈을 참조(의존)한다는 뜻.
+
+---
+
+### 3단계: `domain` 폴더 안에서도 덩어리(애그리거트)별로 나누기
+`catalog/domain` 폴더를 열었는데 그 안에 '상품' 관련 코드와 '카테고리' 관련 코드가 뒤섞여 있다면? 그래서 한 번 더 폴더를 나눈다. (그림 3)
+
+```text
+com.myshop.catalog
+ ├── ui
+ ├── application
+ ├── domain
+ │    ├── product   (상품 관련 덩어리)
+ │    └── category  (카테고리 관련 덩어리)
+ └── infrastructure
+```
+
+#### ⭐ 여기서 중요한 DDD 규칙: "한솥밥 식구는 한 방에!"
+일반적인 MVC 패턴에서는 `entity` 폴더, `repository` 폴더를 따로 두곤 합니다. 하지만 DDD에서는 **함께 움직이는 덩어리(애그리거트)와 리포지토리를 같은 패키지**에 둔다.
+
+```text
+com.myshop.order.domain
+ ├── Order.java            (애그리거트 루트)
+ ├── OrderLine.java        (Order에 딸린 엔티티/밸류)
+ ├── Orderer.java          (주문자 밸류)
+ └── OrderRepository.java  (Order를 저장/조회하는 인터페이스)
+```
+* **이유:** `OrderRepository`는 오직 `Order` 애그리거트만을 위해 존재하고, `OrderLine`이나 `Orderer`는 `Order` 없이는 의미가 없기 때문이다. 같이 수정되는 코드끼리 한 폴더에 모아두면 응집도가 높아진다.
+
+---
+
+### 4단계: 너무 복잡해졌을 때의 선택적 세분화
+**"이래도 파일이 너무 많으면 더 쪼개도 된다"**
+
+1. **도메인 폴더가 너무 클 때:**
+   - `com.myshop.order.domain.order` (Order 애그리거트 관련 파일들)
+   - `com.myshop.order.domain.service` (여러 애그리거트를 조합하는 도메인 서비스들)
+2. **응용 서비스(`application`) 폴더가 너무 클 때:**
+   - `com.myshop.catalog.application.product` (상품 관련 유즈케이스/서비스)
+   - `com.myshop.catalog.application.category` (카테고리 관련 유즈케이스/서비스)
+
+---
+
+### 💡 한눈에 정리하는 패키지 진화표
+
+| 규모 | 기준 | 폴더 구조 예시 |
+| :--- | :--- | :--- |
+| **소형** | 계층(역할) 우선 | `myshop` > `ui` / `application` / `domain` / `infrastructure` |
+| **중형** | 하위 도메인 우선 | `myshop` > **`order`** > `ui` / `application` / `domain` / `infrastructure` |
+| **대형** | 애그리거트 세분화 | `myshop` > `catalog` > `domain` > **`product`** / **`category`** |
+| **초대형** | 서비스까지 세분화 | `...domain` > **`order`** / **`service`**, `...application` > **`product`** / **`category`** |
+
+**기억할 팁:** "패키지 구성에 정답은 없다"는 말처럼, 처음부터 4단계처럼 잘게 쪼갤 필요는 없다. **1~2단계로 시작했다가 특정 폴더 안에 클래스가 너무 많아져서 스크롤 압박이 올 때쯤 3, 4단계로 쪼개 나가는 것**이 깔끔한 방법이다.

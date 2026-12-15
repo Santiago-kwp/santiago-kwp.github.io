@@ -39,7 +39,7 @@ C
 ```
 
 - `for` 문으로 순회하는 입장에서 보면 `return`과 `yield`는 큰 차이가 없어 보인다.
-- 하지만 함수를 호출한 결과 자체를 출력해 보면 완전히 다른 객체가 반환됨.
+- 하지만 함수를 호출한 결과 자체를 출력해 보면 완전히 다른 객체가 반환된다.
 
 ```python
 print(return_abc())
@@ -53,10 +53,10 @@ print(yield_abc())
 """
 ```
 
-- 함수 본문에 `yield`가 **한 번이라도** 등장하면 그 함수는 **제너레이터 함수**가 됨. 호출해도 본문이 실행되지 않고, 본문을 실행할 수 있는 제너레이터 객체만 반환됨.
+- 함수 본문에 `yield`가 **한 번이라도** 등장하면 그 함수는 **제너레이터 함수**가 된다. 호출해도 본문이 실행되지 않고, 본문을 실행할 수 있는 제너레이터 객체만 반환된다.
 
 ## generator
-- 제너레이터는 쉽게 말하면 여러 개의 데이터를 미리 만들어 놓지 않고, 필요할 때마다 즉석에서 하나씩 만들어낼 수 있는 객체임.
+- 제너레이터는 쉽게 말하면 여러 개의 데이터를 미리 만들어 놓지 않고, 필요할 때마다 즉석에서 하나씩 만들어낼 수 있는 객체이다.
 
 ```python
 import time
@@ -96,8 +96,8 @@ B
 C
 """
 ```
-- 제너레이터를 통해 결과값을 나눠서 얻을 수 있음
-- 메모리 효율 측면에서도 `return`은 모든 결과를 메모리에 올려놔야 하지만, 제너레이터는 현재 값 하나만 올려놓으면 됨
+- 제너레이터를 통해 결과값을 나눠서 얻을 수 있다.
+- 메모리 효율 측면에서도 `return`은 모든 결과를 메모리에 올려놔야 하지만, 제너레이터는 현재 값 하나만 올려놓으면 된다.
 
 ```python
 import sys
@@ -127,7 +127,7 @@ A
 """
 ```
 
-- 무한 제너레이터는 `itertools.islice()`로 필요한 만큼만 잘라 쓰는 것이 일반적임. (참고로 위 예제는 표준 라이브러리의 `itertools.cycle("ABC")`와 같음)
+- 무한 제너레이터는 `itertools.islice()`로 필요한 만큼만 잘라 쓰는 것이 일반적이다. (참고로 위 예제는 표준 라이브러리의 `itertools.cycle("ABC")`와 같음)
 
 ```python
 from itertools import islice
@@ -154,7 +154,7 @@ C
 """
 ```
 
-- 단순히 값을 흘려보내는 용도에서는 두 코드의 결과가 같지만, `yield from`에는 이보다 더 중요한 역할이 있음 (아래 PEP 380 참고).
+- 단순히 값을 흘려보내는 용도에서는 두 코드의 결과가 같지만, `yield from`에는 이보다 더 중요한 역할이 있다. (아래 PEP 380 참고).
 
 ### 제너레이터 표현식(Generator Expression)
 
@@ -175,8 +175,8 @@ C
 """
 ```
 
-- 리스트 컴프리헨션의 `[]`를 `()`로 바꾸면 제너레이터 표현식이 됨. (흔히 "제너레이터 컴프리헨션"이라고도 부르지만 공식 명칭은 *generator expression*)
-- 함수 인자로 단독 전달할 때는 괄호를 생략할 수 있음: `sum(n * n for n in range(10))`
+- 리스트 컴프리헨션의 `[]`를 `()`로 바꾸면 제너레이터 표현식이 됨. (흔히 "제너레이터 컴프리헨션"이라고도 부르지만 공식 명칭은 **generator expression**)
+- 함수 인자로 단독 전달할 때는 괄호를 생략할 수 있다: `sum(n * n for n in range(10))`
 
 ## 제너레이터의 역사와 핵심 PEP 계보
 > 파이썬이 왜 이런 기능을 설계했는지 PEP를 통해 맥락을 이해해보자.
@@ -190,12 +190,12 @@ C
 | PEP 479 (Change StopIteration handling inside generators) | 3.5 (3.7 기본) | `StopIteration` → `RuntimeError` |
 | PEP 525 (Asynchronous Generators) | 3.6 | `async def` 안의 `yield` |
 
-- PEP 255: 이터레이터 클래스(`__iter__`, `__next__`)를 매번 직접 구현하는 번거로움을 없애고, 함수의 **실행 상태(로컬 변수, 실행 위치)를 일시 중지(suspend)하고 재개(resume)** 할 수 있게 함.
+- PEP 255: 이터레이터 클래스(`__iter__`, `__next__`)를 매번 직접 구현하는 번거로움을 없애고, 함수의 **실행 상태(로컬 변수, 실행 위치)를 일시 중지(suspend)하고 재개(resume)** 할 수 있게 한다.
 - PEP 289: 리스트 컴프리헨션과 달리 메모리에 전체 결과를 올리지 않는 제너레이터 표현식 도입.
-- PEP 342: `yield`를 단순 문(Statement)에서 식(Expression)으로 확장. `.send()`, `.throw()`, `.close()` 메서드와 `GeneratorExit` 예외를 추가해 **코루틴(양방향 통신)** 의 기반을 마련함.
-    - 햇갈리지 말고 값(value)을 만들어내면 식(expression), 값을 만들어내지 않고 동작만 수행하면 문(statement)임.
-    - 원래(PEP 255)의 `yield`는 거의 문(statement)처럼 동작함. 단순히 값을 밖으로 내보내고 중단하는 역할뿐이었음.
-    - PEP 342에서 `yield`를 식(expression)으로 승격시킴 (`value = yield x`가 가능해짐)
+- PEP 342: `yield`를 단순 문(Statement)에서 식(Expression)으로 확장. `.send()`, `.throw()`, `.close()` 메서드와 `GeneratorExit` 예외를 추가해 **코루틴(양방향 통신)** 의 기반을 마련했다.
+    - 참고: 값(value)을 만들어내면 식(expression), 값을 만들어내지 않고 동작만 수행하면 문(statement)
+    - 원래(PEP 255)의 `yield`는 거의 문(statement)처럼 동작함. 단순히 값을 밖으로 내보내고 중단하는 역할뿐이었다.
+    - PEP 342에서 `yield`를 식(expression)으로 승격시켰다. (`value = yield x`가 가능해짐)
     ```python
     def coro():
         x = yield 10
@@ -204,21 +204,21 @@ C
     next(g) # 10
     g.send(100)
     ```
-    - PEP 342 이전에는 값을 밖으로 보내면, 다시 받을 수 없어서 사실상 단방향
-    - 이후, 값을 밖으로 보내고, `.send()`로 값을 다시 받아 양방향 통신이 가능해짐
+    - PEP 342 이전에는 값을 밖으로 보내면, 다시 받을 수 없어서 사실상 단방향이었다.
+    - 이후, 값을 밖으로 보내고, `.send()`로 값을 다시 받아 양방향 통신이 가능해졌다.
     
-- PEP 380: `yield from` 도입. (단순 `for`문 축약이 아니라 서브 제너레이터로의 위임) 이를 바탕으로 `asyncio`의 초기 코루틴(`@asyncio.coroutine` + `yield from`)이 만들어졌고, 이후 PEP 492의 `async`/`await`로 발전함.
-- PEP 479: 제너레이터 내부에서 의도치 않게 전파된 `StopIteration`을 `RuntimeError`로 바꾸어 버그를 방지함.
-- PEP 525: `async for`로 소비하는 비동기 제너레이터 도입.
+- PEP 380: `yield from` 도입. (단순 `for`문 축약이 아니라 서브 제너레이터로의 위임) 이를 바탕으로 `asyncio`의 초기 코루틴(`@asyncio.coroutine` + `yield from`)이 만들어졌고, 이후 PEP 492의 `async`/`await`로 발전하였다.
+- PEP 479: 제너레이터 내부에서 의도치 않게 전파된 `StopIteration`을 `RuntimeError`로 바꾸어 버그를 방지했다.
+- PEP 525: `async for`로 소비하는 비동기 제너레이터 도입하였다.
 
 ---
 
 ## 내부 동작 원리와 상태 머신 (PEP 255)
 
-> 일반 함수는 호출되면 실행 프레임(Frame)이 생성되었다가 `return`과 동시에 소멸함. 반면 제너레이터는 실행 프레임(지역 변수, 값 스택, 현재 바이트코드 위치 등)을 **제너레이터 객체 안에 보관**하므로, `yield`로 제어권을 넘겨준 뒤에도 프레임이 힙(Heap)에 그대로 살아 있음. 다음 `next()` 호출 시 그 프레임을 다시 실행 스택에 올려 멈췄던 지점부터 재개함.
-> 또한 제너레이터는 이터레이터(Iterator) 프로토콜(`__iter__`, `__next__`)을 내장하고 있음.
+> 일반 함수는 호출되면 실행 프레임(Frame)이 생성되었다가 `return`과 동시에 소멸함. 반면 제너레이터는 실행 프레임(지역 변수, 값 스택, 현재 바이트코드 위치 등)을 **제너레이터 객체 안에 보관**하므로, `yield`로 제어권을 넘겨준 뒤에도 프레임이 힙(Heap)에 그대로 살아 있음. 다음 `next()` 호출 시 그 프레임을 다시 실행 스택에 올려 멈췄던 지점부터 재개한다.
+> 또한 제너레이터는 이터레이터(Iterator) 프로토콜(`__iter__`, `__next__`)을 내장하고 있다.
 
-- 참고: CPython 3.10 이하에서는 이 프레임이 `PyFrameObject`였고, 3.11부터는 내부 구조체 `_PyInterpreterFrame`이 제너레이터 객체에 직접 내장되는 방식으로 바뀜. (`gi_frame` 속성으로 프레임 객체에 접근하는 것은 여전히 가능)
+- 참고: CPython 3.10 이하에서는 이 프레임이 `PyFrameObject`였고, 3.11부터는 내부 구조체 `_PyInterpreterFrame`이 제너레이터 객체에 직접 내장되는 방식으로 바뀌었다. (`gi_frame` 속성으로 프레임 객체에 접근하는 것은 여전히 가능)
 
 ```python
 import inspect
@@ -246,7 +246,7 @@ except StopIteration:
 
 ### 같은 동작을 클래스로 만들면
 
-> PEP 255 이전에는 아래처럼 상태(인덱스)를 인스턴스 변수에 직접 저장하는 이터레이터 클래스를 작성해야 했다. 제너레이터는 이 상태 관리를 프레임 보존으로 자동화한 것.
+> PEP 255 이전에는 아래처럼 상태(인덱스)를 인스턴스 변수에 직접 저장하는 이터레이터 클래스를 작성해야 했다. 제너레이터는 이 상태 관리를 **프레임 보존으로 자동화한 것이다.**
 
 ```python
 class ABCIterator:
@@ -294,9 +294,9 @@ acc.close()          # 멈춰 있는 yield 지점에서 GeneratorExit 발생 →
 ```
 
 - `value = yield total`은 **오른쪽(`yield total`)이 먼저 실행되어 멈추고**, 재개될 때 `send()`로 받은 값이 `value`에 대입됨. 즉 한 번의 `send()`는 "값 주입 → 다음 `yield`까지 실행 → 그 값 반환"을 한꺼번에 수행함.
-- 시작하지 않은 제너레이터에 `None`이 아닌 값을 `send()`하면 `TypeError: can't send non-None value to a just-started generator`가 발생함. 아직 값을 받을 `yield` 지점에 도달하지 않았기 때문.
-- `next(gen)`은 `gen.send(None)`과 같음.
-- `gen.throw(exc)`는 멈춰 있는 `yield` 지점에서 예외를 발생시킴. 제너레이터가 이를 잡아 처리하고 다시 `yield`하면 그 값이 `throw()`의 반환값이 됨.
+- 시작하지 않은 제너레이터에 `None`이 아닌 값을 `send()`하면 `TypeError: can't send non-None value to a just-started generator`가 발생한다. 아직 값을 받을 `yield` 지점에 도달하지 않았기 때문.
+- `next(gen)`은 `gen.send(None)`과 같다.
+- `gen.throw(exc)`는 멈춰 있는 `yield` 지점에서 예외를 발생시킨다. 제너레이터가 이를 잡아 처리하고 다시 `yield`하면 그 값이 `throw()`의 반환값이 된다.
 
 ```python
 def resilient():
@@ -312,7 +312,7 @@ print(r.throw(ValueError("bad")))  # ValueError 처리 완료
 print(next(r))                     # 정상
 ```
 
-예를 들어 파리 처리 코루틴이 있다고 하자.
+예를 들어 작업 워커 코루틴이 있다고 하자.
 
 ```python
 def worker():
@@ -334,12 +334,12 @@ w.throw(ConnectionError())  # 재접속 수행
 ```
 즉, 코루틴 내부 상태를 유지한 채 예외 처리 루틴으로 진입시킬 수 있음
 
-하지만 실무에서는 거의 안보이는데 요즘 Python 비동기 코드는 `async`, `await`를 사용함.
+하지만 실무에서는 거의 안보이는데 요즘 Python 비동기 코드는 `async`, `await`를 사용한다.
 예를 들어 `async def worker(): ...` 의 형태로 사용해서 대부분의 개발자는 `yield`, `send`, `throw`를 직접 다룰 일이 거의 없다. 
 
 ### `contextlib.contextmanager`의 원리
 
-> 파이썬에서 `with` 구문을 커스텀할 때 쓰는 `@contextmanager` 데코레이터가 바로 **단일 `yield` 제너레이터 + `try...finally` + `.throw()`** 로 구현되어 있음.
+> 파이썬에서 `with` 구문을 커스텀할 때 쓰는 `@contextmanager` 데코레이터가 바로 **단일 `yield` 제너레이터 + `try...finally` + `.throw()`** 로 구현되어 있다.
 
 1. `__enter__`에서 `next(gen)`으로 첫 `yield`까지 실행 (Setup)
 2. `yield`된 값을 `with ... as 변수`에 전달
@@ -363,13 +363,13 @@ with opened("data.txt") as f:
     print(f.read())
 ```
 
-- `try...finally`로 감싸지 않으면 `with` 블록에서 예외가 났을 때 `throw()`로 주입된 예외가 `yield` 지점에서 그대로 전파되어 정리 코드가 실행되지 않음.
+- `try...finally`로 감싸지 않으면 `with` 블록에서 예외가 났을 때 `throw()`로 주입된 예외가 `yield` 지점에서 그대로 전파되어 정리 코드가 실행되지 않는다.
 
 ### `yield from` 의 역할 (PEP 380)
 
 > 단순 순회에서는 `yield from`이 `for ch in ...: yield ch`와 같은 결과를 내지만, **PEP 380의 본질은 '서브 제너레이터로의 투명한 위임(delegation)'** 이다.
 
-1. 호출자가 보낸 `.send()`, `.throw()`, `.close()`를 중간 제너레이터가 가로채지 않고 하위 제너레이터로 직접 전달함. (`for` 루프로 흉내 내려면 이 처리를 모두 직접 구현해야 함)
+1. 호출자가 보낸 `.send()`, `.throw()`, `.close()`를 중간 제너레이터가 가로채지 않고 하위 제너레이터로 직접 전달한다. (`for` 루프로 흉내 내려면 이 처리를 모두 직접 구현해야 함)
 2. 하위 제너레이터의 `return` 값을 받아낼 수 있음. (제너레이터에서 `return val`을 하면 `StopIteration(val)` 예외가 발생하는데, `yield from`이 이를 자동으로 잡아 `val`을 식의 결과로 돌려줌)
 
 ```python
@@ -379,7 +379,7 @@ def sub_gen():
     return "서브 작업 완료"  # StopIteration("서브 작업 완료") 발생
 
 def main_gen():
-    # 단순 for 루프로는 sub_gen의 return 값을 받을 수 없음
+    # 단순 for 루프로는 sub_gen의 return 값을 받을 수 없다.
     result = yield from sub_gen()
     print(f"결과 수신: {result}")
     yield "C"
@@ -395,7 +395,7 @@ C
 """
 ```
 
-- `send()` 위임 예시: 바깥에서 `main`에 보낸 값이 그대로 `averager`에 도달함.
+- `send()` 위임 예시: 바깥에서 `main`에 보낸 값이 그대로 `averager`에 도달한다.
 
 ```python
 def averager():
@@ -413,7 +413,7 @@ def main():
     print(f"평균: {result}")
 
 m = main()
-next(m)          # averager의 첫 yield까지 진행
+next(m)          # averager의 첫 yield까지 진행한다.
 m.send(10)       # main을 거치지 않고 averager로 바로 전달
 m.send(20)
 try:
@@ -427,7 +427,7 @@ except StopIteration:
 
 ## 활용: 지연 평가 파이프라인
 
-> 제너레이터를 체인처럼 연결하면 각 단계가 값을 하나씩 다음 단계로 넘기는 파이프라인이 됨. 전체 데이터를 한 번도 메모리에 올리지 않으므로 대용량 로그·파일 처리에 적합함.
+> 제너레이터를 체인처럼 연결하면 각 단계가 값을 하나씩 다음 단계로 넘기는 파이프라인이 됨. 전체 데이터를 한 번도 메모리에 올리지 않으므로 대용량 로그·파일 처리에 적합하다.
 
 ```python
 def read_lines(path):
@@ -449,13 +449,13 @@ for line in take(grep(read_lines("app.log"), "ERROR"), 5):
     print(line)
 ```
 
-- 마지막 소비자(`for`)가 값을 요구할 때만 앞 단계들이 한 단계씩 실행됨 (pull 방식).
-- `take`가 끝나 파이프라인이 버려지면 `read_lines` 제너레이터도 가비지 컬렉션 시 `close()`되어 `with` 블록이 파일을 닫음. 다만 정리 시점을 확실히 하려면 명시적으로 `close()`하거나 `contextlib.closing`을 쓰는 편이 안전함.
+- 마지막 소비자(`for`)가 값을 요구할 때만 앞 단계들이 한 단계씩 실행된다. (pull 방식).
+- `take`가 끝나 파이프라인이 버려지면 `read_lines` 제너레이터도 가비지 컬렉션 시 `close()`되어 `with` 블록이 파일을 닫는다. 다만 정리 시점을 확실히 하려면 명시적으로 `close()`하거나 `contextlib.closing`을 쓰는 편이 안전하다.
 
 ## 주의사항
 
 ### 1. 일회성 소모(Exhaustion)
-> 제너레이터는 한 번 순회하면 고갈(exhaust)되어 빈 상태가 됨. 데이터를 여러 번 순회해야 한다면 리스트로 변환하거나, 제너레이터를 반환하는 팩토리 함수/커스텀 `Iterable` 클래스를 만들어야 함.
+> 제너레이터는 한 번 순회하면 고갈(exhaust)되어 빈 상태가 됨. 데이터를 여러 번 순회해야 한다면 리스트로 변환하거나, 제너레이터를 반환하는 팩토리 함수/커스텀 `Iterable` 클래스를 만들어야 한다.
 
 ```python
 gen = (n * n for n in range(3))
@@ -465,7 +465,7 @@ print(list(gen))  # [] - 에러 없이 조용히 빈 결과
 print(sum(gen), max(gen, default=None))  # 0 None  ← 버그를 찾기 어려운 대표 원인
 ```
 
-- `__iter__`를 제너레이터 함수로 구현한 `Iterable` 클래스는 `for` 문이 돌 때마다 새 제너레이터를 만들어 반환하므로 여러 번 순회할 수 있음.
+- `__iter__`를 제너레이터 함수로 구현한 `Iterable` 클래스는 `for` 문이 돌 때마다 새 제너레이터를 만들어 반환하므로 여러 번 순회할 수 있다.
 
 ```python
 class Squares:
@@ -497,7 +497,7 @@ print(list(gen))   # [1001, 1002, 1003]
 - 단, `nums`를 **재할당**하는 게 아니라 `nums.append(4)`처럼 **같은 리스트를 변경**하면 그 변경은 반영됨. 생성 시점에 바인딩되는 것은 리스트 객체(정확히는 `iter(nums)`)이지 그 내용의 복사본이 아니기 때문.
 
 ### 3. `GeneratorExit` 무시 금지
-> 제너레이터가 끝까지 소비되지 않고 가비지 컬렉션되거나, `.close()`가 호출되면 내부의 멈춰 있는 `yield` 지점에서 `GeneratorExit`가 발생함. `except GeneratorExit:` 블록 안에서(또는 `finally` 안에서) 또 `yield`를 호출하면 **`RuntimeError: generator ignored GeneratorExit`** 가 발생함. 정리 코드는 `yield` 없이 `finally`에 작성하고, `GeneratorExit`를 잡았다면 다시 `raise`하거나 그대로 함수를 끝내야 함.
+> 제너레이터가 끝까지 소비되지 않고 가비지 컬렉션되거나, `.close()`가 호출되면 내부의 멈춰 있는 `yield` 지점에서 `GeneratorExit`가 발생한다. `except GeneratorExit:` 블록 안에서(또는 `finally` 안에서) 또 `yield`를 호출하면 **`RuntimeError: generator ignored GeneratorExit`** 가 발생함. 정리 코드는 `yield` 없이 `finally`에 작성하고, `GeneratorExit`를 잡았다면 다시 `raise`하거나 그대로 함수를 끝내야 한다.
 
 ```python
 def bad():
@@ -511,10 +511,10 @@ next(g)
 g.close()  # RuntimeError: generator ignored GeneratorExit
 ```
 
-- `GeneratorExit`는 `Exception`이 아니라 `BaseException`을 상속하므로, `except Exception:`으로는 잡히지 않음. (일반 예외 처리 코드가 종료 신호를 삼키지 않도록 의도된 설계)
+- `GeneratorExit`는 `Exception`이 아니라 `BaseException`을 상속하므로, `except Exception:`으로는 잡히지 않는다. (일반 예외 처리 코드가 종료 신호를 삼키지 않도록 의도된 설계)
 
 ### 4. 의도치 않은 StopIteration 전파 방지 (PEP 479)
-> 과거 파이썬에서는 제너레이터 내부에서 `next(empty_iter)`를 호출해 `StopIteration`이 발생하면, 제너레이터가 조용히 정상 종료된 것처럼 묻히는 버그가 흔했다. PEP 479 이후(Python 3.7+ 기본 적용) 제너레이터 내부에서 처리되지 않은 `StopIteration`이 발생하면 **`RuntimeError: generator raised StopIteration`** 으로 변환되어 즉시 버그를 드러냄.
+> 과거 파이썬에서는 제너레이터 내부에서 `next(empty_iter)`를 호출해 `StopIteration`이 발생하면, 제너레이터가 조용히 정상 종료된 것처럼 묻히는 버그가 흔했다. PEP 479 이후(Python 3.7+ 기본 적용) 제너레이터 내부에서 처리되지 않은 `StopIteration`이 발생하면 **`RuntimeError: generator raised StopIteration`** 으로 변환되어 즉시 버그를 드러낸다.
 
 ```python
 def first_of_each(*iterables):
@@ -526,7 +526,7 @@ print(list(first_of_each([1], [], [3])))
 # 3.7 이상: RuntimeError: generator raised StopIteration
 ```
 
-- 제너레이터를 의도적으로 끝내고 싶다면 `raise StopIteration`이 아니라 `return`을 사용해야 함. 위 코드는 `next(iter(it), None)`처럼 기본값을 주거나 `try/except StopIteration`으로 명시적으로 처리하면 됨.
+- 제너레이터를 의도적으로 끝내고 싶다면 `raise StopIteration`이 아니라 `return`을 사용해야 한다. 위 코드는 `next(iter(it), None)`처럼 기본값을 주거나 `try/except StopIteration`으로 명시적으로 처리하면 된다.
 
 ### 5. 정적 타입 힌팅 (`typing` / `collections.abc`)
 > 제너레이터의 정확한 타입 시그니처는 `Generator[YieldType, SendType, ReturnType]` 이다.
