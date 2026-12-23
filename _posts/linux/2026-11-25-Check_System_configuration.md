@@ -1203,7 +1203,7 @@ CPU는 "버퍼 주소는 여기야", "패킷 오면 여기에 써"만 알려주�
 - 원래는 CPU가 해야 할 작업을 NIC로 넘기는 기술
 - 즉, CPU 사용률 감소, 처리량 증가가 목적이다.
 
-```ini
+```bash
 $ ethtool -k eno1
 Features for eno1:
 rx-checksumming: on
